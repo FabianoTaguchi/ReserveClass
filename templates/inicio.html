@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ReserveForClass</title>
+
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  
+  <link rel="stylesheet" href="../static/css/inicio.css">
+</head>
+<body>
+
+
+  <header class="navbar" role="navigation">
+    <div class="nav-left">
+      <img src="../static/assets/img/logo branca.png" alt="ReserveForClass" class="logo" />
+      <h1>ReserveForClass</h1>
+    </div>
+
+    <nav class="nav-links" aria-label="Menu principal">
+      <a href="/inicio" class="nav-btn active"><i class="fa-solid fa-house"></i> Início</a>
+      {% if session.get('perfil') == 'professor' %}
+      <a href="/agendar" class="nav-btn"><i class="fa-solid fa-calendar-plus"></i> Agendar</a>
+      <a href="/meusagendamentos" class="nav-btn"><i class="fa-solid fa-list-check"></i> Meus Agendamentos</a>
+      {% endif %}
+      <a href="/agendamentos" class="nav-btn"><i class="fa-solid fa-list"></i> Agendamentos</a>
+      {% if session.get('perfil') == 'adm' %}
+      <a href="/kits" class="nav-btn"><i class="fa-solid fa-laptop"></i> Kits</a>
+      {% endif %}
+      <button id="openConfig" class="nav-btn" aria-haspopup="true" aria-controls="configPanel">
+        <i class="fa-solid fa-gear"></i> Configurações
+      </button>
+      <a href="/logout" class="nav-btn"><i class="fa fa-sign-out"></i> Sair</a>
+    </nav>
+  </header>
+
+
+
+
+  
+  <section class="hero full" id="hero">
+    <div class="hero-content">
+      <h2>Bem-vindo {{ session.get('nome') }} ao sistema de agendamento <span>ReserveForClass</span></h2>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}
+          <div id="flash-messages">
+            {% for cat, msg in msgs %}
+              <p>{{ msg }}</p>
+            {% endfor %}
+          </div>
+          <script>
+            setTimeout(() => {
+              const el = document.getElementById('flash-messages');
+              if (el) el.remove();
+            }, 3000);
+          </script>
+        {% endif %}
+      {% endwith %}
+      <p>Organize o uso dos Chromebooks de forma inteligente, simples e rápida. Escolha a turma, o dia e o horário — tudo em um só lugar.</p>
+
+      <div class="hero-buttons">
+        <a href="/agendar" class="btn primary">Agendar Chromebook</a>
+        <a href="/meusagendamentos" class="btn secondary">Ver Meus Agendamentos</a>
+      </div>
+    </div>
+
+    <div class="scroll-down" aria-hidden="true">
+      <span></span>
+      <p>Role para saber como funciona para agendar</p>
+    </div>
+  </section>
+
+  
+  <section class="steps" id="how">
+    <h3>Como funciona</h3>
+    <div class="steps-grid">
+      <div class="step-card"><i class="fa-solid fa-chalkboard-user"></i><p>Selecione a turma e o professor</p></div>
+      <div class="step-card"><i class="fa-solid fa-laptop"></i><p>Escolha a quantidade de Chromebooks</p></div>
+      <div class="step-card"><i class="fa-solid fa-calendar-days"></i><p>Defina a data da aula</p></div>
+      <div class="step-card"><i class="fa-solid fa-clock"></i><p>Defina o horário da aula</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 ReserveForClass — Todos os direitos reservados.</p>
+  </footer>
+
+  
+  <aside id="configPanel" class="config-panel" role="dialog" aria-hidden="true" aria-labelledby="configTitle">
+    <div class="panel-head">
+      <h2 id="configTitle"><i class="fa-solid fa-sliders"></i> Configurações</h2>
+      <button id="closeConfig" class="close-btn" aria-label="Fechar painel"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="panel-body">
+      
+      <div class="panel-group">
+        <h4>Aparência</h4>
+
+        <div class="config-item">
+          <div>
+            <strong>Modo noturno</strong><br><small>Economiza energia e reduz iluminação.</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleDark">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="config-item">
+          <div>
+            <strong>Alto contraste</strong><br><small>Melhora legibilidade.</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleContrast">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="config-item">
+          <div>
+            <strong>Desativar animações</strong><br><small>Reduz movimento para acessibilidade.</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleReduceMotion">
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+     
+      <div class="panel-group">
+        <h4>Sistema</h4>
+
+        <div class="config-item">
+          <div>
+            <strong>Notificações por e-mail</strong><br><small>Receba atualizações de reserva.</small>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleNotifications" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      
+      <div class="panel-group">
+        <h4>Feedback</h4>
+
+        <label class="label-small">Seu nome (opcional)</label>
+        <input type="text" id="fbName" placeholder="Seu nome">
+
+        <label class="label-small">Seu e-mail (opcional)</label>
+        <input type="email" id="fbEmail" placeholder="seu@exemplo.com">
+
+        <label class="label-small">Mensagem</label>
+        <textarea id="fbMessage" maxlength="300" placeholder="Nos conte sua sugestão ou problema..."></textarea>
+        <div class="fb-row">
+          <small id="charCount">0 / 300</small>
+          <button id="sendFeedback" class="btn small"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+        </div>
+
+        <div id="fbStatus" class="fb-status" aria-live="polite"></div>
+      </div>
+
+      <div class="panel-footer">
+        <small>Suporte: <a href="mailto:suporte@reserveforclass.com">suporte@reserveforclass.com</a></small>
+      </div>
+    </div>
+  </aside>
+
+  
+  <div id="overlay" class="overlay" tabindex="-1" aria-hidden="true"></div>
+
+  
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  
+  <script src="../static/js/inicio.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus Agendamentos | ReserveForClass</title>
+  <link rel="stylesheet" href="../static/css/meusagendamentos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-left">
+      <img src="../static/assets/img/logo branca.png" class="logo" alt="Logo">
+      <h1>ReserveForClass</h1>
+    </div>
+    <nav class="nav-links">
+      <a href="/inicio" class="nav-btn"><i class="fa-solid fa-house"></i> Início</a>
+      {% if session.get('perfil') == 'professor' %}
+      <a href="/agendar" class="nav-btn"><i class="fa-solid fa-calendar-plus"></i> Agendar</a>
+      <a href="/meusagendamentos" class="nav-btn {% if titulo == 'Meus Agendamentos' %}active{% endif %}"><i class="fa-solid fa-list-check"></i> Meus Agendamentos</a>
+      {% endif %}
+      <a href="/agendamentos" class="nav-btn {% if titulo == 'Agendamentos' %}active{% endif %}"><i class="fa-solid fa-list"></i> Agendamentos</a>
+      {% if session.get('perfil') == 'adm' %}
+      <a href="/kits" class="nav-btn"><i class="fa-solid fa-laptop"></i> Kits</a>
+      {% endif %}
+      <button id="openConfig" class="nav-btn"><i class="fa-solid fa-gear"></i> Configurações</button>
+      <a href="/logout" class="nav-btn"><i class="fa fa-sign-out"></i> Sair</a>
+    </nav>
+  </header>
+
+
+  <main class="container">
+
+    <button class="btn-voltar" onclick="history.back()">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+
+    <section class="agendamentos-card">
+      <h2><i class="fa-solid fa-list-check"></i> {{ titulo or 'Meus Agendamentos' }}</h2>
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}
+          <div id="flash-messages">
+            {% for cat, msg in msgs %}
+              <p>{{ msg }}</p>
+            {% endfor %}
+          </div>
+          <script>
+            setTimeout(() => {
+              const el = document.getElementById('flash-messages');
+              if (el) el.remove();
+            }, 3000);
+          </script>
+        {% endif %}
+      {% endwith %}
+
+      <!-- BOTÃO NOVO AGENDAMENTO -->
+      <div class="botoes-acoes">
+        {% if session.get('perfil') == 'professor' %}
+        <a href="/agendar" class="btn">
+          <i class="fa-solid fa-plus"></i> Novo Agendamento
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="lista-agendamentos">
+        {% if agendamentos|length == 0 %}
+          <p class="vazio">Nenhum agendamento cadastrado.</p>
+        {% else %}
+          {% for a in agendamentos %}
+            <div class="agendamento-item">
+              
+              <h3>
+                <i class="fa-solid fa-chalkboard-user"></i>
+                {{ a.professor }}
+              </h3>
+
+              <p><strong>Turma:</strong> {{ a.turma }}</p>
+
+              <p><strong>Data:</strong> {{ a.data.strftime('%d/%m/%Y') }}</p>
+
+              <p><strong>Horário:</strong>
+                {{ a.horario_inicio.strftime('%H:%M') }} -
+                {{ a.horario_fim.strftime('%H:%M') }}
+              </p>
+
+              <p><strong>Quantidade:</strong> {{ a.quantidade }}</p>
+
+              <p><strong>Kit:</strong> {{ a.kit.nome }}</p>
+
+              <!-- BOTÃO EXCLUIR -->
+              <form action="/agendamento/excluir/{{ a.IDagendamentos }}" method="POST"
+                onsubmit="return confirm('Deseja realmente excluir este agendamento?');">
+                <button class="btn excluir" type="submit">
+                  <i class="fa-solid fa-trash"></i> Excluir
+                </button>
+              </form>
+
+            </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- MENU LATERAL -->
+  <aside id="configPanel" class="config-panel" aria-hidden="true">
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-sliders"></i> Configurações</h2>
+      <button id="closeConfig" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="panel-body">
+
+      <div class="panel-group">
+        <h4>Aparência</h4>
+        <div class="config-item">
+          <div><strong>Modo noturno</strong><br><small>Economiza energia e reduz iluminação.</small></div>
+          <label class="switch"><input type="checkbox" id="toggleDark"><span class="slider"></span></label>
+        </div>
+        <div class="config-item">
+          <div><strong>Alto contraste</strong><br><small>Melhora legibilidade.</small></div>
+          <label class="switch"><input type="checkbox" id="toggleContrast"><span class="slider"></span></label>
+        </div>
+        <div class="config-item">
+          <div><strong>Desativar animações</strong><br><small>Reduz movimento para acessibilidade.</small></div>
+          <label class="switch"><input type="checkbox" id="toggleReduceMotion"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel-group">
+        <h4>Sistema</h4>
+        <div class="config-item">
+          <div><strong>Notificações por e-mail</strong><br><small>Receba atualizações de reserva.</small></div>
+          <label class="switch"><input type="checkbox" id="toggleNotifications" checked><span class="slider"></span></label>
+        </div>
+      </div>
+    
+      <div class="panel-group">
+        <h4>Feedback</h4>
+
+        <label class="label-small">Seu nome (opcional)</label>
+        <input type="text" id="fbName" placeholder="Seu nome">
+
+        <label class="label-small">Seu e-mail (opcional)</label>
+        <input type="email" id="fbEmail" placeholder="seu@exemplo.com">
+
+        <label class="label-small">Mensagem</label>
+        <textarea id="fbMessage" maxlength="300" placeholder="Nos conte sua sugestão ou problema..."></textarea>
+
+        <div class="fb-row">
+          <small id="charCount">0 / 300</small>
+          <button id="sendFeedback" class="btn small">
+            <i class="fa-solid fa-paper-plane"></i> Enviar
+          </button>
+        </div>
+
+        <div id="fbStatus" class="fb-status" aria-live="polite"></div>
+      </div>
+
+    </div>
+
+    <div class="panel-footer">
+      <small>Suporte: <a href="mailto:suporte@reserveforclass.com">suporte@reserveforclass.com</a></small>
+    </div>
+  </aside>
+
+  <div id="overlay" class="overlay"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="../static/js/meusagendamentos.js"></script>
+</body>
+</html>
